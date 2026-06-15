@@ -1,0 +1,8 @@
+{
+  "name": "OmniChat",
+  "description": "Unified Cross-Platform End-to-End Encrypted Message Hub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
