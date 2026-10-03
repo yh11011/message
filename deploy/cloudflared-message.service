@@ -1,0 +1,10 @@
+[Unit]
+Description=Cloudflare Tunnel for NEX11 Message
+After=network-online.target nginx.service nex11-message.service
+Wants=network-online.target
+[Service]
+User=ubuntu
+ExecStart=/usr/local/bin/cloudflared --config /home/ubuntu/.cloudflared/message.yml tunnel run
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

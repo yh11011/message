@@ -16,3 +16,13 @@
 local.properties
 .env
 debug.keystore
+/server/.venv/
+/server/__pycache__/
+/server/.pytest_cache/
+/web/node_modules/
+/web/dist/
+*.pyc
+/runtime/
+/web/test-results/
+/web/playwright-report/
+/artifacts/

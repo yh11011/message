@@ -1,0 +1,164 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600&display=swap");
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f5f0;
+  color: #213b36;
+  font:
+    15px "Noto Sans TC",
+    sans-serif;
+}
+header {
+  padding: 28px 5%;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #d8ddd3;
+  background: #fff;
+}
+h1 {
+  font-size: 26px;
+  margin: 5px 0;
+}
+small {
+  color: #667b70;
+}
+button,
+.button {
+  cursor: pointer;
+  background: #275b4d;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 4px;
+  text-decoration: none;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+input,
+select,
+textarea {
+  padding: 10px;
+  border: 1px solid #c7d2c7;
+  border-radius: 7px;
+  margin: 4px;
+  background: white;
+  color: #213b36;
+}
+label {
+  display: block;
+}
+textarea {
+  width: 100%;
+  min-height: 80px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details {
+  padding: 12px;
+  border: 1px solid #d8ddd3;
+  border-radius: 10px;
+  flex: 1;
+  min-width: 220px;
+}
+pre {
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow: auto;
+}
+.tools {
+  display: flex;
+  gap: 10px;
+  margin: 20px 5%;
+  align-items: start;
+  flex-wrap: wrap;
+}
+main {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  margin: 20px 5%;
+  background: white;
+  border: 1px solid #d8ddd3;
+  border-radius: 16px;
+  overflow: hidden;
+  min-height: 65vh;
+}
+aside {
+  padding: 20px;
+  border-right: 1px solid #d8ddd3;
+}
+article {
+  padding: 25px;
+  min-width: 0;
+}
+.conversation {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #f0f3ed;
+  color: #213b36;
+  padding: 16px;
+  margin: 8px 0;
+}
+.conversation small {
+  display: block;
+  margin-top: 6px;
+}
+.active {
+  background: #d6e9dc;
+}
+.messages {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 16px 0;
+}
+.message {
+  padding: 14px;
+  background: #f3f5ef;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.message p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.outgoing {
+  background: #e0eee5;
+  margin-left: 10%;
+}
+footer {
+  border-top: 1px solid #ddd;
+  padding-top: 15px;
+}
+.welcome,
+.empty {
+  padding: 50px;
+}
+.error {
+  background: #ffe4dc;
+  padding: 12px 5%;
+}
+@media (max-width: 700px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    border-right: 0;
+    border-bottom: 1px solid #ddd;
+  }
+  article {
+    padding: 15px;
+  }
+  .tools {
+    display: block;
+  }
+  details {
+    margin-bottom: 10px;
+  }
+}

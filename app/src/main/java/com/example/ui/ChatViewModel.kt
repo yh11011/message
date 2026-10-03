@@ -30,7 +30,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             AppDatabase::class.java,
             "omnichat_database.db"
         )
-        .fallbackToDestructiveMigration()
         .build()
     }
 
@@ -69,17 +68,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     // UI Dark Mode state
     val darkModeEnabled = MutableStateFlow(true)
-
-    init {
-        // Prepopulate with elegant mock accounts & contacts on first install
-        viewModelScope.launch {
-            contacts.first() // wait for flow load
-            val existingContacts = contactDao.getAllContacts().first()
-            if (existingContacts.isEmpty()) {
-                prepopulateDatabase()
-            }
-        }
-    }
 
     private suspend fun prepopulateDatabase() = withContext(Dispatchers.IO) {
         // Mock Accounts representing imported platform credentials
