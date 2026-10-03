@@ -198,7 +198,7 @@ def test_merge_and_group_safety(client):
     )
     assert (
         sum(
-            c["person"] == "Alice"
+            c["person_name"] == "Alice"
             for c in client.get("/api/v1/inbox").json()["conversations"]
         )
         == 2
@@ -385,3 +385,57 @@ def test_session_exchange_and_cookie_boundary(client, monkeypatch):
     assert client.get("/api/v1/inbox").status_code == 200
     assert client.delete("/api/v1/session").status_code == 200
     assert client.get("/api/v1/inbox").status_code == 401
+
+
+def test_separate_confirmations_with_same_name_remain_separate(client):
+    ids = []
+    with m.connect() as c:
+        for i in range(4):
+            ids.append(
+                m.save(
+                    c,
+                    "1",
+                    m.Message(
+                        id=str(i),
+                        conversation=str(i),
+                        platform="line" if i % 2 == 0 else "instagram",
+                        title="Alex",
+                        sender="Alex",
+                        text="hi",
+                        time=i,
+                    ),
+                )
+            )
+    for pair in (ids[:2], ids[2:]):
+        assert (
+            client.post(
+                "/api/v1/contacts/merge", json={"ids": pair, "person": "Alex"}
+            ).status_code
+            == 200
+        )
+    rows = client.get("/api/v1/inbox").json()["conversations"]
+    assert {r["person_name"] for r in rows} == {"Alex"}
+    assert len({r["person"] for r in rows}) == 2
+
+
+def test_contact_name_migration_preserves_existing_messages(client):
+    with m.connect() as c:
+        cid = m.save(
+            c,
+            "1",
+            m.Message(
+                id="legacy",
+                conversation="a",
+                platform="line",
+                title="Alice",
+                sender="Alice",
+                text="preserve me",
+                time=1,
+            ),
+        )
+        c.execute('UPDATE conversations SET person="Alice" WHERE id=?', (cid,))
+        c.execute("ALTER TABLE conversations DROP COLUMN person_name")
+    m.initialize()
+    inbox = client.get("/api/v1/inbox").json()
+    assert inbox["conversations"][0]["person_name"] == "Alice"
+    assert inbox["messages"][0]["body"] == "preserve me"

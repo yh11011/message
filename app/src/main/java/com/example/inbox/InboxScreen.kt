@@ -55,7 +55,7 @@ fun InboxScreen(modifier: Modifier = Modifier) {
                                 .put("platform", c?.getString("platform") ?: "未知")
                                 .put(
                                     "title",
-                                    c?.optString("person")?.takeIf {
+                                    c?.optString("person_name")?.takeIf {
                                         it.isNotBlank() && it != "null"
                                     } ?: c?.getString("title") ?: "未知",
                                 )
@@ -64,6 +64,12 @@ fun InboxScreen(modifier: Modifier = Modifier) {
                                     store.raw(m.getString("conversation")) ?: "unavailable",
                                 )
                                 .put("serverConversation", m.getString("conversation"))
+                                .put(
+                                    "contactKey",
+                                    c?.optString("person")?.takeIf {
+                                        it.isNotBlank() && it != "null"
+                                    } ?: m.getString("conversation"),
+                                )
                         }
                         .sortedByDescending { it.getDouble("time") }
                 val pending = withContext(Dispatchers.IO) { store.messages(true) }
@@ -77,14 +83,24 @@ fun InboxScreen(modifier: Modifier = Modifier) {
                                     }
                                 JSONObject(m.toString())
                                     .put(
-                                        "title",
+                                        "contactKey",
                                         c?.optString("person")?.takeIf {
+                                            it.isNotBlank() && it != "null"
+                                        } ?: c?.getString("id") ?: m.getString("conversation"),
+                                    )
+                                    .put(
+                                        "title",
+                                        c?.optString("person_name")?.takeIf {
                                             it.isNotBlank() && it != "null"
                                         } ?: m.getString("title"),
                                     )
                             })
                         .sortedByDescending { it.getDouble("time") }
-            } else messages = local
+            } else
+                messages =
+                    local.map {
+                        JSONObject(it.toString()).put("contactKey", it.getString("conversation"))
+                    }
             paired = prefs.contains("token")
             status = InboxListener.status
             delay(2000)
@@ -243,7 +259,13 @@ fun InboxScreen(modifier: Modifier = Modifier) {
             var expanded by remember { mutableStateOf(false) }
             Box {
                 TextButton(onClick = { expanded = true }) {
-                    Text(if (person.isBlank()) "所有聯絡人與群組 ▾" else "$person ▾")
+                    Text(
+                        if (person.isBlank()) "所有聯絡人與群組 ▾"
+                        else
+                            (messages
+                                .firstOrNull { it.optString("contactKey") == person }
+                                ?.getString("title") ?: "選擇對話") + " ▾"
+                    )
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     DropdownMenuItem(
@@ -254,13 +276,21 @@ fun InboxScreen(modifier: Modifier = Modifier) {
                         },
                     )
                     messages
-                        .map { it.getString("title") }
-                        .distinct()
-                        .forEach { name ->
+                        .groupBy { it.getString("contactKey") }
+                        .forEach { (key, group) ->
                             DropdownMenuItem(
-                                text = { Text(name) },
+                                text = {
+                                    Text(
+                                        group.first().getString("title") +
+                                            " · " +
+                                            group
+                                                .map { it.getString("platform") }
+                                                .distinct()
+                                                .joinToString("／")
+                                    )
+                                },
                                 onClick = {
-                                    person = name
+                                    person = key
                                     expanded = false
                                 },
                             )
@@ -285,7 +315,7 @@ fun InboxScreen(modifier: Modifier = Modifier) {
                     item { Text("尚未收到訊息。完成授權後，請使用測試對話傳送一則新訊息。", Modifier.padding(20.dp)) }
                 items(
                     messages.filter {
-                        (person.isBlank() || it.getString("title") == person) &&
+                        (person.isBlank() || it.getString("contactKey") == person) &&
                             (platformFilter.isBlank() ||
                                 it.getString("platform") == platformFilter) &&
                             (query.isBlank() ||

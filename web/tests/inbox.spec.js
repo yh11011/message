@@ -5,7 +5,8 @@ const conversations = [
     platform: "line",
     title: "Alice",
     kind: "private",
-    person: "Alice",
+    person: "person-a",
+    person_name: "Alice",
     can_reply: true,
   },
   {
@@ -13,7 +14,8 @@ const conversations = [
     platform: "instagram",
     title: "Alice IG",
     kind: "private",
-    person: "Alice",
+    person: "person-a",
+    person_name: "Alice",
     can_reply: false,
   },
 ];
@@ -103,4 +105,65 @@ test("unauthenticated inbox shows NEX11 login and no private messages", async ({
     page.getByRole("link", { name: "使用 NEX11 帳號登入" }),
   ).toHaveAttribute("href", /login.nex11.me/);
   await expect(page.getByText("測試訊息", { exact: true })).toHaveCount(0);
+});
+
+test("distinct confirmed contacts with the same display name stay separate", async ({
+  page,
+}) => {
+  const cs = [
+    {
+      id: "one",
+      platform: "line",
+      title: "Alex",
+      kind: "private",
+      person: "person-one",
+      person_name: "Alex",
+      can_reply: false,
+    },
+    {
+      id: "two",
+      platform: "line",
+      title: "Alex",
+      kind: "private",
+      person: "person-two",
+      person_name: "Alex",
+      can_reply: false,
+    },
+  ];
+  await page.route("**/api/v1/**", (route) =>
+    route.fulfill({
+      json: route.request().url().includes("/inbox")
+        ? {
+            conversations: cs,
+            messages: [
+              {
+                id: "m1",
+                seq: 1,
+                conversation: "one",
+                sender: "Alex",
+                body: "first person",
+                time: 1,
+                source: "notification",
+              },
+              {
+                id: "m2",
+                seq: 2,
+                conversation: "two",
+                sender: "Alex",
+                body: "second person",
+                time: 2,
+                source: "notification",
+              },
+            ],
+            commands: [],
+          }
+        : [],
+    }),
+  );
+  await page.goto("/");
+  const contacts = page.getByRole("button", { name: "Alex line", exact: true });
+  await expect(contacts).toHaveCount(2);
+  await contacts.nth(0).click();
+  await expect(page.getByText("first person", { exact: true })).toBeVisible();
+  await expect(page.getByText("second person", { exact: true })).toHaveCount(0);
 });

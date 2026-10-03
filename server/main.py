@@ -72,6 +72,13 @@ def initialize():
         CREATE INDEX IF NOT EXISTS conversations_user ON conversations(user);
         CREATE INDEX IF NOT EXISTS commands_device ON commands(device,state);
         """)
+        if "person_name" not in {
+            r["name"] for r in c.execute("PRAGMA table_info(conversations)")
+        }:
+            c.execute("ALTER TABLE conversations ADD COLUMN person_name TEXT")
+            c.execute(
+                "UPDATE conversations SET person_name=person WHERE person IS NOT NULL"
+            )
 
 
 def digest(s):
@@ -261,7 +268,7 @@ def save(c, user, m):
     cid = digest(user + ":" + m.platform + ":" + m.conversation)
     mid = digest(user + ":" + m.platform + ":" + m.id)
     c.execute(
-        "INSERT OR IGNORE INTO conversations VALUES (?,?,?,?,?,NULL)",
+        "INSERT OR IGNORE INTO conversations(id,user,platform,title,kind,person) VALUES (?,?,?,?,?,NULL)",
         (cid, user, m.platform, m.title, m.kind),
     )
     c.execute(
@@ -448,6 +455,7 @@ class Merge(BaseModel):
 @app.post("/api/v1/contacts/merge")
 def merge(data: Merge, request: Request):
     user = identity(request)["user"]
+    group_id = secrets.token_hex(16) if data.person else None
     with connect() as c:
         for id_ in data.ids:
             row = c.execute(
@@ -459,8 +467,8 @@ def merge(data: Merge, request: Request):
                 )
         for id_ in data.ids:
             c.execute(
-                "UPDATE conversations SET person=?,kind=? WHERE id=? AND user=?",
-                (data.person, data.kind, id_, user),
+                "UPDATE conversations SET person=?,person_name=?,kind=? WHERE id=? AND user=?",
+                (group_id, data.person, data.kind, id_, user),
             )
     return {"ok": True}
 

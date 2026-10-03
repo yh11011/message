@@ -106,7 +106,7 @@ function App() {
   for (const c of data.conversations) {
     const key = c.person || c.id;
     if (!groups.has(key))
-      groups.set(key, { key, title: c.person || c.title, items: [] });
+      groups.set(key, { key, title: c.person_name || c.title, items: [] });
     groups.get(key).items.push(c);
   }
   const group = groups.get(selected),
