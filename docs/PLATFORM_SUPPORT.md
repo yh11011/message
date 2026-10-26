@@ -2,11 +2,17 @@
 
 | 平台 | Android 通知來源 | 收訊程式 | 直接回覆 | 歷史匯入 | 實機驗證 |
 | --- | --- | --- | --- | --- | --- |
-| LINE | `jp.naver.line.android` | 已實作；取決於通知提供內容 | 偵測 `RemoteInput`，無動作則開原 app | 文字匯出檔 | 尚未連接測試手機 |
-| Instagram | `com.instagram.android` | 已實作；取決於通知提供內容 | 同上 | 訊息 JSON／ZIP | 尚未連接測試手機 |
-| Discord | `com.discord` | 已實作；取決於通知提供內容 | 同上 | 官方 JSON 資料包；僅自己傳出訊息 | 尚未連接測試手機 |
+| LINE | `jp.naver.line.android` (`26.16.0`) | 已實作；取決於通知提供內容 | 偵測 `RemoteInput`，無動作則開原 app | 文字匯出檔 | 已安裝 APK 並通過 UI 測試；待實機測試帳號收發驗收 |
+| Instagram | `com.instagram.android` (`452.1.0.53.64`) | 已實作；取決於通知提供內容 | 同上 | 訊息 JSON／ZIP | 已安裝 APK 並通過 UI 測試；待實機測試帳號收發驗收 |
+| Discord | `com.discord` (`350.8 - Stable`) | 已實作；取決於通知提供內容 | 同上 | 官方 JSON 資料包；僅自己傳出訊息 | 已安裝 APK 並通過 UI 測試；待實機測試帳號收發驗收 |
 
 合成通知測試已涵蓋來源篩選、摘要忽略、重送識別、跨平台對話隔離。程式測試不能代表某個平台版本一定提供完整通知或直接回覆。
+
+## 實機環境紀錄（2026-10-26）
+
+- 測試裝置：Xiaomi 15 (`24129PN74G`)、Android 16 (SDK 36)
+- 已安裝來源 App 版本：LINE `26.16.0`、Instagram `452.1.0.53.64`、Discord `350.8 - Stable`
+- 實機 Instrumented Test：`com.example.ExampleInstrumentedTest`、`com.example.InboxScreenTest` 全數通過（確認「設定通知存取權限」與「配對這台手機」入口正常顯示）
 
 ## 實機驗收
 
