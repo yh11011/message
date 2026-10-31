@@ -62,15 +62,17 @@ class InboxListener : NotificationListenerService() {
             }
         }
 
-        fun open(raw: String): Boolean =
-            try {
-                handles[raw]?.notification?.contentIntent?.send()
-                handles.containsKey(raw)
+        fun open(raw: String): Boolean {
+            return try {
+                val intent = handles[raw]?.notification?.contentIntent ?: return false
+                intent.send()
+                true
             } catch (_: PendingIntent.CanceledException) {
                 false
             } catch (_: SecurityException) {
                 false
             }
+        }
     }
 
     override fun onListenerConnected() {

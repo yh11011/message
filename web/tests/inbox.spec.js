@@ -53,6 +53,10 @@ test("merged conversation keeps platform target and preserves an offline draft",
         ],
         commands: [],
       };
+    if (url.pathname.endsWith("/inbox"))
+      data.messages = data.messages.filter(
+        (message) => message.seq > Number(url.searchParams.get("after") || 0),
+      );
     if (url.pathname.endsWith("/devices"))
       data = [
         {

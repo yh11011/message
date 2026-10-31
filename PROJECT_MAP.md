@@ -23,6 +23,8 @@ Android 交付 debug APK；正式簽章依 app/build.gradle.kts 環境設定。
 
 每輪修改後核對並新增一筆，最多 20 筆，最新在前；純討論與唯讀查詢不新增。
 
+- 2026-10-04：修正舊 Android 通知解析相容性、原 app 開啟備援、震動權限與深色系統列；修復測試並新增 Android 儲存／操作測試，結果記錄於 `test-reports/2026-10-04/REPAIR_RESULTS.md`。
+
 - 2026-10-03：聯絡人合併改用獨立識別碼，保留同名聯絡人的分離與既有資料；功能入口不變。
 - 2026-10-03：新增 `.gitattributes` 固定 Gradle wrapper 換行格式；功能入口不變。
 - 2026-10-03：新增 Android 真實通知收件匣、VPS 加密同步 API、電腦網頁及歷史匯入；補齊 Gradle wrapper 與隔離測試，舊聊天資料保留。
