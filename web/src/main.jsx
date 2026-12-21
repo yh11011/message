@@ -45,7 +45,7 @@ function App() {
   const cachedMessages = useRef([]);
   const refreshing = useRef(false);
   const generation = useRef(0);
-  const run = async (fn) => {
+  const run = async (fn, { silent401 = false } = {}) => {
     try {
       setError("");
       await fn();
@@ -55,7 +55,7 @@ function App() {
         cachedMessages.current = [];
         setReady(false);
         setData({ conversations: [], messages: [], commands: [] });
-        setError("請使用 NEX11 帳號登入");
+        if (!silent401) setError("登入狀態已過期，請重新使用 NEX11 帳號登入");
       } else setError(e.message);
     }
   };
@@ -87,21 +87,29 @@ function App() {
     }
   };
   useEffect(() => {
-    run(async () => {
-      const url = new URL(location.href),
-        token = url.searchParams.get("token");
-      if (token) {
-        history.replaceState({}, "", location.pathname);
-        await api("/session", {
-          method: "POST",
-          body: JSON.stringify({ token }),
-        });
-      }
-      await refresh();
-    });
+    const url = new URL(location.href),
+      token = url.searchParams.get("token");
+    if (token) {
+      history.replaceState({}, "", location.pathname);
+      run(
+        async () => {
+          await api("/session", {
+            method: "POST",
+            body: JSON.stringify({ token }),
+          });
+          await refresh();
+        },
+        { silent401: false },
+      );
+    } else {
+      run(refresh, { silent401: true });
+    }
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
     const timer = setInterval(() => run(refresh), 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [ready]);
   const groups = new Map();
   for (const c of data.conversations) {
     const key = c.person || c.id;
@@ -159,48 +167,80 @@ function App() {
     }
   return (
     <>
-      <header>
-        <div>
-          <small>NEX11 · 私人訊息中心</small>
-          <h1>把對話放在一起</h1>
-          <a href="/downloads/message-debug.apk">下載 Android 測試版</a>
+      <header className={ready ? "topbar" : "topbar topbar-public"}>
+        <div className="brand-row">
+          <div className="brand-badge" aria-hidden="true">M</div>
+          <div>
+            <small className="eyebrow">NEX11 · 私人訊息中心</small>
+            <h1>把對話放在一起</h1>
+          </div>
         </div>
-        {ready && (
-          <button
-            onClick={() =>
-              run(async () => {
-                await api("/session", { method: "DELETE" });
-                generation.current++;
-                cachedMessages.current = [];
-                setPair("");
-                setSelected("");
-                setReady(false);
-                setData({ conversations: [], messages: [], commands: [] });
-              })
-            }
-          >
-            登出
-          </button>
-        )}
+        <div className="header-actions">
+          <a className="button button-secondary" href="/downloads/message-debug.apk">
+            下載 Android 測試版
+          </a>
+          {ready && (
+            <button
+              className="button-ghost"
+              onClick={() =>
+                run(async () => {
+                  await api("/session", { method: "DELETE" });
+                  generation.current++;
+                  cachedMessages.current = [];
+                  setPair("");
+                  setSelected("");
+                  setReady(false);
+                  setData({ conversations: [], messages: [], commands: [] });
+                })
+              }
+            >
+              登出
+            </button>
+          )}
+        </div>
       </header>
       {error && (
-        <p role="alert" className="error">
+        <div role="alert" className="error-banner">
           {error}
-        </p>
+        </div>
       )}
       {!ready ? (
-        <section className="welcome">
-          <h2>登入你的訊息中心</h2>
-          <p>LINE、Instagram 與 Discord，保留來源，集中整理。</p>
-          <a
-            className="button"
-            href={
-              "https://login.nex11.me/?next=" +
-              encodeURIComponent(location.origin + "/")
-            }
-          >
-            使用 NEX11 帳號登入
-          </a>
+        <section className="welcome-shell" aria-label="訊息中心入口">
+          <div className="welcome-copy">
+            <span className="welcome-pill">跨平台私人工作區</span>
+            <h2>集中閱讀、保留脈絡，<br />不再漏接任何一段對話。</h2>
+            <p className="welcome-desc">
+              整合 LINE、Instagram 與 Discord 的訊息來源與匯出紀錄，搭配 Android 裝置即時同步，在乾淨的桌面與手機介面中管理你的所有對話。
+            </p>
+            <div className="platform-chips" aria-label="支援平台">
+              <span className="chip">LINE</span>
+              <span className="chip">Instagram</span>
+              <span className="chip">Discord</span>
+              <span className="chip chip-muted">支援匯出檔匯入</span>
+            </div>
+          </div>
+          <div className="welcome-card">
+            <div className="welcome-card-head">
+              <small className="eyebrow">SINGLE SIGN-ON</small>
+              <h3>登入你的訊息中心</h3>
+              <p>使用 NEX11 統一帳號安全驗證後即可存取對話與已配對裝置。</p>
+            </div>
+            <a
+              className="button button-primary button-block"
+              href={
+                "https://login.nex11.me/?next=" +
+                encodeURIComponent(location.origin + "/")
+              }
+            >
+              使用 NEX11 帳號登入 →
+            </a>
+            <div className="welcome-card-foot">
+              <a className="text-link" href="/downloads/message-debug.apk">
+                取得 Android 同步測試版 APK
+              </a>
+              <span className="secure-note">僅限授權帳號存取</span>
+            </div>
+          </div>
         </section>
       ) : (
         <>
