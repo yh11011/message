@@ -3,6 +3,7 @@ package com.example.inbox
 import android.app.Notification
 import android.os.Build
 import android.service.notification.StatusBarNotification
+import androidx.core.app.NotificationCompat
 import java.security.MessageDigest
 import org.json.JSONObject
 
@@ -44,18 +45,14 @@ object NotificationParser {
                 .put("time", time / 1000.0)
                 .put("outgoing", outgoing)
                 .put("source", "notification")
-        val messages =
-            Notification.MessagingStyle.Message.getMessagesFromBundleArray(
-                e.getParcelableArray(Notification.EXTRA_MESSAGES)
-            )
+        val messages = NotificationCompat.MessagingStyle
+            .extractMessagingStyleFromNotification(n)?.messages.orEmpty()
         if (messages.isNotEmpty())
             return messages.map { m ->
-                val sender =
-                    if (Build.VERSION.SDK_INT >= 28) m.senderPerson?.name?.toString()
-                    else m.sender?.toString()
+                val sender = m.person?.name?.toString()
                 message(
                     sender ?: "我",
-                    m.text?.toString() ?: "[附件／非文字訊息]",
+                    m.text?.toString()?.takeIf { it.isNotBlank() } ?: "[附件／非文字訊息]",
                     m.timestamp,
                     sender == null,
                 )
