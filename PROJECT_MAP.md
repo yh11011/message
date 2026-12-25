@@ -23,6 +23,7 @@ Android 交付 debug APK；正式簽章依 app/build.gradle.kts 環境設定。
 
 每輪修改後核對並新增一筆，最多 20 筆，最新在前；純討論與唯讀查詢不新增。
 
+- 2026-10-26：修正 `ExampleInstrumentedTest` 套件名稱與 `InboxScreenTest` Compose 規則並於 Xiaomi 15 (Android 16) 通過實機測試；更新 `docs/PLATFORM_SUPPORT.md` 實機環境資訊。
 - 2026-10-03：聯絡人合併改用獨立識別碼，保留同名聯絡人的分離與既有資料；功能入口不變。
 - 2026-10-03：新增 `.gitattributes` 固定 Gradle wrapper 換行格式；功能入口不變。
 - 2026-10-03：新增 Android 真實通知收件匣、VPS 加密同步 API、電腦網頁及歷史匯入；補齊 Gradle wrapper 與隔離測試，舊聊天資料保留。
